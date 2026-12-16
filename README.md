@@ -20,7 +20,7 @@ AI_Test_lanhto_CDC/
 ## Cài đặt
     python -m venv .venv
     source .venv/bin/activate
-    source .venv\Scripts\activate
+    .venv\Scripts\activate
     pip install -r requirements.txt
 
 
@@ -33,7 +33,7 @@ AI_Test_lanhto_CDC/
 
 ## Workflow_file
 1. Calcul_lanhto.xlsx nhận bộ dữ liệu cứng
-2. loop_ml.csv nhận dữ liệu mềm khởi tạo - có thể thay đổi nhờ solver để tối ưu hóa
+2. loop_ml.csv nhận dữ liệu có thể thay đổi nhờ solver để tối ưu hóa
 3. Python khởi chạy, nhập dữ liệu từ Calcul_lanhto.xlsx
 4. Python gọi excel và giữ ứng dụng mở cho toàn bộ vòng lặp tối ưu
 5. Tối ưu hóa phase 1 bằng framework Optuna áp dung thuật toán tìm kiếm QMC để đảm bảo phủ đều mẫu thử
