@@ -1,5 +1,7 @@
 ## Project
-Tool MCP, tính toán và chọn dữ liệu đầu vào tối ưu cho lanh tô 
+Tool MCP, tính toán và chọn dữ liệu đầu vào tối ưu cho lanh tô
+
+!! Cần có excel đã cài sẵn trên windows !!
 
 
 ## Cấu trúc thư mục
@@ -18,6 +20,7 @@ AI_Test_lanhto_CDC/
 ## Cài đặt
     python -m venv .venv
     source .venv/bin/activate
+    source .venv\Scripts\activate
     pip install -r requirements.txt
 
 
@@ -30,8 +33,8 @@ AI_Test_lanhto_CDC/
 
 ## Workflow_file
 1. Calcul_lanhto.xlsx nhận bộ dữ liệu cứng
-2. loop_ml.csv nhận dữ liệu mềm khởi tạo - có thể thay đổi để tối ưu hóa
-3. Python khởi chạy, nhập dữ liệu từ Calcul_lanhto.xlsx và loop_ml
+2. loop_ml.csv nhận dữ liệu mềm khởi tạo - có thể thay đổi nhờ solver để tối ưu hóa
+3. Python khởi chạy, nhập dữ liệu từ Calcul_lanhto.xlsx
 4. Python gọi excel và giữ ứng dụng mở cho toàn bộ vòng lặp tối ưu
 5. Tối ưu hóa phase 1 bằng framework Optuna áp dung thuật toán tìm kiếm QMC để đảm bảo phủ đều mẫu thử
 6. Tối ưu hóa phase 2 bằng framework Optuna áp dung thuật toán tìm kiếm TPE(OBs) để đảm bảo tìm được tối ưu toàn cục với hiệu năng cao nhất
@@ -40,6 +43,6 @@ AI_Test_lanhto_CDC/
 
 ## Quy ước làm việc
 - Không sửa sheet Calcul_blackbox trong file excel dữ liệu
-- Sửa tham số đầu vào cứng và mềm trong sheet Calcul, file Calcul_lanhto.xlsx
+- Sửa tham số đầu vào cứng trong sheet Calcul, file Calcul_lanhto.xlsx, chọn tham số mềm 
 - Sửa bộ dữ liệu đầu vào trong file python, giá trị bê tông và thép bắt buộc lấy trong tcvn
 - Có thể chọn vòng lặp tùy ý cho Optuna. Vòng lăp startup_trials nên thay đổi theo tổng vòng lặp nhằm tối ưu kết quả
