@@ -33,8 +33,10 @@ FILE: lanh_to_tinh_toan.py
 		
   
 - Thay đổi:	- Chỉnh lại để Excel ngoài vòng lặp
+		- am max <<< ar do Momen nhỏ, thêm hệ số nhân với ar (tìm kiếm tối ưu 
+		nhưng vẫn đảm bảo an toàn và chính xác)
 		- Chỉnh lại loss, cộng với phần nhỏ 1e-5 độ lệch 2 giá trị đầu vào
-		cần tối ưu đang xét đến 
+		cần tối ưu đang xét đến
 
 
 [11/12/2026]
