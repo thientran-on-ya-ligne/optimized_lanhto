@@ -1,65 +1,110 @@
 """
-Tinh toan lanh to BTCT (dam don gian) - doc CSV dau vao, ghi CSV dau ra.
+Toi uu tinh toan lanh to
 
 Co so: TCVN 2737 (tai trong), TCVN 5574 (ket cau BTCT)
 """
+
+"""Nhap library va module"""
 import os
 import pandas as pd
 import numpy as np
 import xlwings as xw
+import optuna
+# import random 
 from pathlib import Path
+# from scipy.optimize import minimize
 
+"""Chuyen ve folder dang duoc mo"""
 os.chdir(Path(__file__).resolve().parent)
-#%%
-"""Gia tri đau vao - thay doi duoc"""
-irr = 300
-pre_loss = float("inf")
-w1 = 0.3
-w2 = 0.7
-b_int = 200
-h_int = 200
-h_goi_int = 200
-mac_bt = "B30"
-mac_thep = "300V"
-d_thepdoc = 6
-n_thepdoc = 2
 
 #%%
-"""Gia tri thay doi theo vong lap - thay doi duoc"""
+"""Khai bao gia tri vong lap"""
+timelm = 600 #thoi gian toi da de xu li
+irr = 500 #so vong lap
+# njob = 4 #so luong xu li
+rng = np.random.default_rng(42)
 input_table = {
-    "h_lt":      [150, 200, 250, 300, 350, 400],
-    "h_goi":     [150, 200, 250, 300],
+    "h_lt":      [100, 150, 200, 250, 300, 350],
+    "h_goi":     [200, 250, 300],
     "mac_bt":    ["B15", "B20", "B22.5", "B25", "B30", "B35"],
     "mac_thep":  ["240T", "300V", "400V"],
-    "d_thepdoc": [6, 8, 10, 12, 14, 16, 18, 20],
-    "n_thepdoc": [2, 3, 4, 5, 6],
+    "d_thepdoc": [6, 8, 10, 12],
+    "n_thepdoc": [2, 3, 4],
 }
-rng = np.random.default_rng(42)
+
+initial = {
+    "h_lt":      200,
+    "h_goi":     200,
+    "mac_bt":    "B20",
+    "mac_thep":  "240V",
+    "d_thepdoc": 6,
+    "n_thepdoc": 2,
+}
 
 #%%
-"""Function tai lap gia tri thay doi theo vong lap"""
-def next_guess(df, history, n_change=2, max_try=irr):
-    row = df.iloc[0]
-    for _ in range(max_try):
-        new = df.copy()
-        for c in rng.choice(list(input_table), size=n_change, replace=False):
-            vals = input_table[c]
-            i = vals.index(row[c])
-            j = int(np.clip(i + rng.choice([-1, 1]), 0, len(vals) - 1))
-            new.at[0, c] = vals[j]
-        key = tuple(new.iloc[0].tolist())
-        if key not in history:
-            history.add(key)
-            return new
-    raise RuntimeError
-
-#%%
-"""Goi file"""
+"""Load file"""
 csv_file   = "loop_ml.csv"
 excel_path  = "D:\AI_Test_lanhto_CDC\Calcul_lanhto.xlsx"
 input_sheet, input_anchor = "LoopAI", "A1"
 output_sheet, output_anchor = "Results", "A1"
 
+#%%
+"""Coordinate descent method - to hop qua lon - mat thoi gian tim cuc tieu"""
+# irr_loop = 6
+# num_multist = 10
+# max_scan = 3
+# cache = {}
+
+# def loss_fn(idx):
+#     if idx not in cache:
+#         params = np.array([input_table[i][k] for i, k in enumerate(idx)])
+#         cache[idx] = compute_loss(params)
+#     return cache[idx]
+
+# def coordinate_descent(start):
+#     cur = list(start)
+#     cur_loss = loss_fn(tuple(cur))
+
+#     for _ in range(max_scan):
+#         improved = False
+#         for i in random.sample(range(irr_loop), irr_loop):  # thứ tự biến ngẫu nhiên
+#             for k in range(len(input_table[i])):
+#                 if k == cur[i]:
+#                     continue
+#                 trial = cur[:i] + [k] + cur[i + 1:]
+#                 trial_loss = loss_fn(tuple(trial))
+#                 if trial_loss < cur_loss:
+#                     cur, cur_loss, improved = trial, trial_loss, True
+#         if not improved:
+#             break
+#     return cur_loss, tuple(cur)
+
+
+# random.seed(42)
+# starts = [[random.randrange(len(input_table[i])) for i in range(irr_loop)]
+#           for _ in range(num_multist)]
+# best_loss, best_combo = min(coordinate_descent(s) for s in starts)
+
+# best_values = [input_table[i][k] for i, k in enumerate(best_combo)]
+
+# print(f'Tổ hợp tối ưu: {best_values}')
+
+
+"""Random search method - to hop qua lon - mat thoi gian tim cuc tieu"""
+# def next_guess(df, history, n_change=2, irr_loop=5):
+#     row = df.iloc[0]
+#     for _ in range(irr_loop):
+#         new = df.copy()
+#         for c in rng.choice(list(input_table), size=n_change, replace=False):
+#             vals = input_table[c]
+#             i = vals.index(row[c])
+#             j = int(np.clip(i + rng.choice([-1, 1]), 0, len(vals) - 1))
+#             new.at[0, c] = vals[j]
+#         key = tuple(new.iloc[0].tolist())
+#         if key not in history:
+#             history.add(key)
+#             return new
+#     raise RuntimeError
 
 #%%
 """Khai bao cho vong lap"""
@@ -70,61 +115,60 @@ df = pd.read_csv(csv_file)
 history = {tuple(df.iloc[0].tolist())}
 pre_loss = float("inf")
 wb = None
-best_loss = float("inf")
-best_params = None
 
 #%%
-"""Vong lap"""
+"""Mo excel cho toan bo cac lan chay optimize"""
 try:
     wb = app.books.open(excel_path)
     ws_in = wb.sheets[input_sheet]
     ws_out = wb.sheets[output_sheet]
-    cur_samples = []
     d = df.copy()
-    for _ in range(irr):
-        d = next_guess(d, history)
-        ws_in.range(input_anchor).expand().clear_contents()
-        ws_in.range(input_anchor).options(index=True).value = d
-        app.calculate()
-        out = ws_out.range(output_anchor).expand().options(pd.DataFrame, index=True).value
-        cur_samples.append(out["cur"])
+#%%
+    """Optuna_lua_chon_tham_so"""
+    # sampler = optuna.samplers.TPESampler(
+    #     seed=42,               # kết quả lặp lại được
+    #     n_startup_trials=30,   # số trial đầu chọn ngẫu nhiên để "khám phá"
+    #     multivariate=True,     # xét tương quan giữa các biến
+    #     )
+    def optimize (trial):
 
-    cur_all = pd.concat(cur_samples, axis=1)
-    x_min = cur_all.min(axis=1)
-    x_max = cur_all.max(axis=1)
-    rng_ = (x_max - x_min).replace(0, 1)
-    for epoch in range(irr):
-        df = next_guess(df, history)
-        df.to_csv(csv_file, index=False)
-        df = pd.read_csv(csv_file)
-        
+        params = {k: trial.suggest_categorical(k, v) for k, v in input_table.items()}
+        d_op = pd.DataFrame([params])
+
+        """Goi excel va thay doi du lieu dau vao"""
         ws_in.range(input_anchor).expand().clear_contents()
-        ws_in.range(input_anchor).options(index=True).value = df
+        ws_in.range(input_anchor).options(index=True).value = d_op
         app.calculate()
-#ws = wb.sheets["Calcul_blackbox"]
-#for c in ws.range("A2:AB2"):
-#print(ws.cells(1, c.column).value, "|", c.api.Text, "|", c.formula)
-        
+        d_op.to_csv(csv_file, index=False)
         df_1 = ws_out.range(output_anchor).expand().options(pd.DataFrame, index=True).value
-        des, cur = df_1["des"], df_1["cur"]
-        s_des = (des - x_min) / rng_
-        s_cur = (cur - x_min) / rng_
-        loss = np.mean((s_des - s_cur) ** 2)
+        am, ar, As, Att = df_1["am"], df_1["ar"], df_1["As"], df_1["Att"]
+            
+        """Chuan hoa truoc khi tinh loss"""
+        am_log = np.log1p(am)
+        ar_log = np.log1p(ar)
+        As_log = np.log1p(As)
+        Att_log = np.log1p(Att)
         
-        if loss < best_loss:
-            best_loss = loss
-            best_params = df.iloc[0].to_dict()
-        if abs (pre_loss - loss) < 1e-5:
-            print ("Converged, irr_no:", epoch)
-            break
-        pre_loss = loss
-    wb.save("model_final.xlsx")
+        """Tinh loss"""
+        loss = ((0.7*(ar_log.iloc[0] - am_log.iloc[0]) + 0.3*(As_log.iloc[0] - Att_log.iloc[0]))/2) ** 2
+        
+        print ("Loss:", loss)
+        wb.save("model_final.xlsx")
+        return loss
+    
+    study = optuna.create_study(direction="minimize", sampler=optuna.samplers.QMCSampler(seed=42, scramble=True))
+    study.optimize(optimize, n_trials=2**8)
+    study.sampler = optuna.samplers.TPESampler(
+        seed=42,
+        multivariate=False,
+        group=False,
+        n_startup_trials=200,
+        n_ei_candidates=48,
+        constant_liar=False,
+        )
+    study.optimize(optimize, n_trials=irr, timeout=600)
 finally:
     if wb is not None:
         wb.close()
     app.quit()
-#%%
-"""Kiem tra ket qua"""
-print("Best loss:", best_loss)
-print("Best params:", best_params)
-pd.DataFrame([{"loss": best_loss, **best_params}]).to_csv("best_result.csv", index=False)
+
