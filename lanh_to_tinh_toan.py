@@ -21,7 +21,7 @@ os.chdir(Path(__file__).resolve().parent)
 """Khai bao gia tri vong lap"""
 timelm = 600 #thoi gian toi da de xu li
 irr = 500 #so vong lap
-# njob = 4 #so luong xu li
+str_up = 200 #so vong lap startup trials cho TPE
 rng = np.random.default_rng(42)
 input_table = {
     "h_lt":      [100, 150, 200, 250, 300, 350],
@@ -125,11 +125,6 @@ try:
     d = df.copy()
 #%%
     """Optuna_lua_chon_tham_so"""
-    # sampler = optuna.samplers.TPESampler(
-    #     seed=42,               # kết quả lặp lại được
-    #     n_startup_trials=30,   # số trial đầu chọn ngẫu nhiên để "khám phá"
-    #     multivariate=True,     # xét tương quan giữa các biến
-    #     )
     def optimize (trial):
 
         params = {k: trial.suggest_categorical(k, v) for k, v in input_table.items()}
@@ -162,7 +157,7 @@ try:
         seed=42,
         multivariate=False,
         group=False,
-        n_startup_trials=200,
+        n_startup_trials=str_up,
         n_ei_candidates=48,
         constant_liar=False,
         )

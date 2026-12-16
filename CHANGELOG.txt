@@ -1,0 +1,104 @@
+==============================================================
+CHANGE LOG
+==============================================================
+
+
+
+
+==============================================================
+FILE: lanh_to_tinh_toan.py
+==============================================================
+
+[09/12/2026]
+- Khởi tạo
+- Tư duy:	Tạo file test nhưng code làm tiền đề cho dự án tiếp theo
+		File cần gọi được chương trình tính toán riêng (Solver)
+		File có thể xuất và nhận dữ liệu
+		File có thể triển khai mô hình học máy để tối ưu kết quả
+		File ưu tiên độ chính xác, tang hiệu năng
+		(tăng tốc xử lí, giảm tài nguyên tính toán)
+
+
+[10/12/2026]
+- Vấn đề:	- Chạy thử lần đầu, lỗi file excel mở liên tục và bị treo
+		- Kết quả không tối ưu, độ chênh rất lớn am <<< ar, Att <<< As
+		- Hội tụ (converged) sớm
+		- Kết quả mục tiêu ít biến, chênh đơn vị lớn
+  
+- Tư duy:	- Excel cần mở ngoài vòng lặp
+		- Đơn vị của am, ar so với Att,As rất chênh, làm ảnh hưởng đến 
+		giá trị loss (Phạt sai số Att, As nhiều hơn)
+		- Nhiều giá trị gần tương đương lên dễ bị trùng kết quả dẫn đến
+		hội tụ sớm 
+		
+  
+- Thay đổi:	- Chỉnh lại để Excel ngoài vòng lặp
+		- Chỉnh lại loss, cộng với phần nhỏ 1e-5 độ lệch 2 giá trị đầu vào
+		cần tối ưu đang xét đến 
+
+
+[11/12/2026]
+- Vấn đề:	- Kết quả không tối ưu, độ lệch vẫn rất lớn, thời gian xử lí nhanh 
+		nhưng không chính xác
+  
+- Tư duy:	- Số lượng tổ hợp mẫu quá lớn, rời rạc, trong giới hạn vòng lặp không thể 
+		tìm được tối ưu toàn cục. Cần thay đổi phương pháp lấy mẫu
+  
+- Thay đổi:	- Đổi từ việc chọn mẫu random (Random Search) 
+		từ siêu tham số và tạo tổ hợp sang model tìm kiếm khác, chạy thử 
+		các model tìm kiếm tốt nhất hiện tại để áp dung
+		- Áp dung Coordiante Search, Powell method,.... 
+
+
+[14/12/2026]
+- Vấn đề:	- Phương án tìm kiếm chưa tối ưu, chạy thử không ra nghiệm tối ưu
+		hoặc xác suất ra nghiệm tối ưu nhỏ
+  
+- Tư duy:	- Vẫn chưa dàn trải được hết số lượng mẫu được tạo thành từ các tổ hợp 
+		siêu tham số. Cần mô hình tìm kiếm, lựa chọn tốt hơn cũng như bao
+		hàm được không gian mẫu
+		- Vấn đề của không gian mẫu:	- Rời rạc
+						- Nhiều biến phân loại
+						- Không liên tục
+						- Không gian lớn
+  
+- Thay đổi:	- Chọn thuật toán tìm kiếm TPE(BOs), framework Optuna
+		- Mô hình và thuật toán phù hợp nhất với không gian mẫu
+
+
+[15/12/2026]
+- Vấn đề:	- Đã cải thiện nhưng chưa phải tối ưu toàn cục 
+		(am=0.01 < ar=0.44, Att=35 < As=85)
+		- Vẫn còn tối ưu toàn cục
+  
+- Tư duy:	- Chưa bao phủ được không gian mẫu, cần 1 phase để tính tối ưu sơ bộ
+		ở các vùng khác nhau trong không gian mẫu
+		- Cần số lượng warm_up trials nhiều hơn ở thuật toán TPE nhằm thoát khỏi
+		cực tiểu địa phương
+		- Đánh trọng số ở MSE khi tính loss để loss chuẩn hơn, không bị phạt khi
+		chênh lệch tham số quá nhiều
+  
+- Thay đổi:	- Bổ sung phase 1 dùng thuật toán tìm kiếm QMC để bao phủ mẫu
+		- Tăng vòng lặp warm up để TPE lấy được nhiều mẫu ban đầu hơn
+		- Bổ sung trọng số
+
+==> Kết quả tối ưu, chuyển sang bước áp dụng vào MCP
+
+
+
+==============================================================
+FILE: Calcul_lanhto.xlsx
+==============================================================
+
+[08/12/2026]
+- Khởi tạo
+
+
+[14/12/2026]
+- Vấn đề:	Thiếu hiệu ứng vòm
+  
+- Tư duy:	Thiếu hiệu ứng vòm theo tcvn, bổ sung lại vào tính toán
+  
+- Thay đổi:	Thay đổi lệnh từ tính toán trực tiếp V của tường xây sang nếu 
+		h_tường_xây > l_lanhto/3 thì tính theo hiệu ứng vòm
+
