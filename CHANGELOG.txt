@@ -3,20 +3,20 @@ CHANGE LOG
 ==============================================================
 
 
-
-
 ==============================================================
 FILE: lanh_to_tinh_toan.py
 ==============================================================
 
 [09/12/2026]
 - Khởi tạo
-- Tư duy:	Tạo file test nhưng code làm tiền đề cho dự án tiếp theo
-		File cần gọi được chương trình tính toán riêng (Solver)
-		File có thể xuất và nhận dữ liệu
-		File có thể triển khai mô hình học máy để tối ưu kết quả
-		File ưu tiên độ chính xác, tang hiệu năng
+- Tư duy:	- Tạo file test nhưng code làm tiền đề cho dự án tiếp theo
+		- File cần gọi được chương trình tính toán riêng (Solver)
+		- File có thể xuất và nhận dữ liệu
+		- File có thể triển khai mô hình học máy để tối ưu kết quả
+		- File ưu tiên độ chính xác, tăng hiệu năng
 		(tăng tốc xử lí, giảm tài nguyên tính toán)
+		- Bỏ qua kiểm tra ép mặt, võng và kiểm tra cắt nhằm đạt tiến độ
+		bổ sung sau
 
 
 [10/12/2026]
@@ -64,6 +64,7 @@ FILE: lanh_to_tinh_toan.py
   
 - Thay đổi:	- Chọn thuật toán tìm kiếm TPE(BOs), framework Optuna
 		- Mô hình và thuật toán phù hợp nhất với không gian mẫu
+		- Chỉnh lại loss function do không cần code điều kiện hội tụ
 
 
 [15/12/2026]
@@ -82,6 +83,13 @@ FILE: lanh_to_tinh_toan.py
 		- Tăng vòng lặp warm up để TPE lấy được nhiều mẫu ban đầu hơn
 		- Bổ sung trọng số
 
+[16/12/2026]
+- vấn đề:	- Kết quả đã tối ưu nhưng xác suất không cao
+		- Vẫn có thể có tối ưu toàn cục
+- Tư duy:	- Warmup trials của QMC có thể chạy lẫn vào trials của TPE
+		- Loss có thể chưa chính xác, chỉnh sửa loss để phạt nặng sai dấu
+		- 
+
 ==> Kết quả tối ưu, chuyển sang bước áp dụng vào MCP
 
 
@@ -95,10 +103,20 @@ FILE: Calcul_lanhto.xlsx
 
 
 [14/12/2026]
-- Vấn đề:	Thiếu hiệu ứng vòm
+- Vấn đề:	- Thiếu hiệu ứng vòm
   
-- Tư duy:	Thiếu hiệu ứng vòm theo tcvn, bổ sung lại vào tính toán
+- Tư duy:	- Thiếu hiệu ứng vòm theo tcvn, bổ sung lại vào tính toán
   
-- Thay đổi:	Thay đổi lệnh từ tính toán trực tiếp V của tường xây sang nếu 
+- Thay đổi:	- Thay đổi lệnh từ tính toán trực tiếp V của tường xây sang nếu 
 		h_tường_xây > l_lanhto/3 thì tính theo hiệu ứng vòm
+
+[16/12/2026]
+- Vấn đề:	- Tính toán sai M do tính sai tải trọng bản than (kết quả chênh 20%)
+		- Tính toán sai V tường xây ở hiệu ứng vòm
+		- Đặt lại độ dài làm việc của lanh tô
+- Thay đổi:	- Đã sửa lại hết lỗi
+
+
+
+
 
