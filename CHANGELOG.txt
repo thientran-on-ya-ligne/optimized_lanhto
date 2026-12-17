@@ -13,6 +13,7 @@ FILE: lanh_to_tinh_toan.py
 		- File cần gọi được chương trình tính toán riêng (Solver)
 		- File có thể xuất và nhận dữ liệu
 		- File có thể triển khai mô hình học máy để tối ưu kết quả
+		(hiện tối ưu để đạt gần giới hạn nhất, không phải tối ưu chi phí)
 		- File ưu tiên độ chính xác, tăng hiệu năng
 		(tăng tốc xử lí, giảm tài nguyên tính toán)
 		- Bỏ qua kiểm tra ép mặt, võng và kiểm tra cắt nhằm đạt tiến độ
@@ -90,7 +91,20 @@ FILE: lanh_to_tinh_toan.py
 		- Vẫn có thể có tối ưu toàn cục
 - Tư duy:	- Warmup trials của QMC có thể chạy lẫn vào trials của TPE
 		- Loss có thể chưa chính xác, chỉnh sửa loss để phạt nặng sai dấu
-		- 
+- Thay đổi:	- Chỉnh sửa những thay đổi đề cập trong tư duy
+
+[17/12/2026]
+- Vấn đề:	- Kiểm tra ý nghĩa EDA vòng 2, phân loại lại bài toán tối ưu
+
+- Tư duy:	- Bài toán tối ưu về giới hạn khác bài toán tối ưu chi phí
+		có thể sửa sau này khi có đơn giá
+		- Hàm loss chưa tối ưu, không phạt nặng sai dấu mà them hệ số pen
+		để làm giới hạn cứng cho việc vượt giới hạn
+
+- Thay đổi:	- Cập nhật ý nghĩa tối ưu
+		- Hệ thống và làm sạch code python
+		- Chỉnh lại hàm loss
+		- Bỏ file loop.csv do optuna có thể tự động tráo tham số
 
 ==> Kết quả tối ưu, chuyển sang bước áp dụng vào MCP
 
@@ -117,6 +131,12 @@ FILE: Calcul_lanhto.xlsx
 		- Tính toán sai V tường xây ở hiệu ứng vòm
 		- Đặt lại độ dài làm việc của lanh tô
 - Thay đổi:	- Đã sửa lại hết lỗi
+
+[17/12/2026]
+- Vấn đề:	- Kiểm tra tính toán trong excel và kiểm tra code python
+		- Excel đang sai ý nghĩa bài toán lanh to (nhịp thông thủy bị thay đổi)
+
+- Thay đổi:	- Sửa lỗi nhỏ và dọn dẹp excel
 
 
 
