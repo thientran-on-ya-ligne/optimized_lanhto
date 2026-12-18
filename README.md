@@ -3,16 +3,17 @@ Tool MCP, tính toán và chọn dữ liệu đầu vào tối ưu cho lanh tô
 
 !! Cần có excel đã cài sẵn trên windows !!
 
-Mục tiêu:	- Tạo file test nhưng code làm tiền đề cho dự án tiếp theo
-		- File cần gọi được chương trình tính toán riêng (Solver)
-		- File có thể xuất và nhận dữ liệu
-		- File có thể triển khai mô hình học máy để tối ưu kết quả
-		(hiện tối ưu để đạt gần giới hạn nhất, không phải tối ưu chi phí)
-		tối ưu chi phí cần đơn giá vật liệu
-		- File ưu tiên độ chính xác, tăng hiệu năng
-		(tăng tốc xử lí, giảm tài nguyên tính toán)
-		- Bỏ qua kiểm tra ép mặt, võng và kiểm tra cắt nhằm đạt tiến độ
-		bổ sung sau
+Mục tiêu:	
+- Tạo file test nhưng code làm tiền đề cho dự án tiếp theo
+- File cần gọi được chương trình tính toán riêng (Solver)
+- File có thể xuất và nhận dữ liệu
+- File có thể triển khai mô hình học máy để tối ưu kết quả
+(hiện tối ưu để đạt gần giới hạn nhất, không phải tối ưu chi phí)
+tối ưu chi phí cần đơn giá vật liệu
+- File ưu tiên độ chính xác, tăng hiệu năng
+(tăng tốc xử lí, giảm tài nguyên tính toán)
+- Bỏ qua kiểm tra ép mặt, võng và kiểm tra cắt nhằm đạt tiến độ,
+bổ sung sau
 
 
 ## Cấu trúc thư mục
