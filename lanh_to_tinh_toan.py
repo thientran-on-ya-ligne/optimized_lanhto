@@ -24,14 +24,14 @@ output_sheet, output_anchor = "Results", "A1"
 
 #%%
 """Khai bao gia tri vong lap"""
-n_qmc = 2**8
+n_qmc = 2**4
 n_tpe = 500
 n_strup = 300      #so vong lap startup trials cho TPE
 timeout_tpe = 600  #thoi gian toi da de xu li
 sd_0 = 42
 
 # Ham loss
-w_bt, w_thep = 0.7, 0.3     # trong so do quan trong cho be tong / thep
+w_bt, w_thep, w_ep = 0.3, 0.4, 0.3     # trong so do quan trong
 alpha_thep = 1.05           # thep dat >= 1.05 x thep yeu cau
 loss_error = 1e5            # gia tri tra ve khi khong tinh duoc
 
@@ -75,33 +75,38 @@ try:
         ws_in.range(input_anchor).options(index=True).value = d_op
         app.calculate()
         df_1 = ws_out.range(output_anchor).expand().options(pd.DataFrame, index=True).value
-        am, ar, As, Att = df_1["am"], df_1["ar"], df_1["As"], df_1["Att"]
+        am, ar, As, Att, Qs, Qtt = df_1["am"], df_1["ar"], df_1["As"], df_1["Att"], df_1["Qs"], df_1["Qtt"]
         
         """Loss_function"""
         try:
             """Chuan hoa truoc khi tinh loss"""
             am_log = np.log1p(am)
             ar_log = np.log1p(ar)
+            # Qs_log = np.log1p(Qs)
+            # Qtt_log = np.log1p(Qtt)
             # As_log = np.log1p(As)
             # Att_log = np.log1p(Att)
             
             """Tinh toan loss"""
             r_A = Att.iloc[0]/As.iloc[0]
             r_a = am_log.iloc[0]/ar_log.iloc[0]
+            r_Q = Qtt.iloc[0]/Qs.iloc[0]
             g_bt   = am.iloc[0] / ar.iloc[0] - 1        
-            g_thep = alpha_thep*Att.iloc[0] / As.iloc[0] - 1    
-            pen = max(0, g_bt) + max(0, g_thep)
-            loss = (w_bt*(1-(r_a))**2 + w_thep*(1-(r_A))**2)/2 + 10*pen
+            g_thep = alpha_thep*Att.iloc[0] / As.iloc[0] - 1
+            g_ep = Qtt.iloc[0] / Qs.iloc[0] - 1
+            pen = max(0, g_bt) + max(0, g_thep) + max(0, g_ep)
+            loss = (w_bt*(1-(r_a))**2 + w_thep*(1-(r_A))**2 + w_ep*(1-(r_Q))**2)/2 + 10*pen
             if loss != loss:
-                cache[key] = loss_error
-                return loss_error
+                """them do doc tu am, ar de thoat vong loss error phang"""
+                cache[key] = loss_error + 100*(am.iloc[0] / ar.iloc[0] - 1)
+                return loss_error + 100*(am.iloc[0] / ar.iloc[0] - 1)
             print("Loss:", loss)
             cache[key] = loss
             return loss
         except Exception:
-            cache[key] = loss_error
-            return loss_error
-        return loss_error
+            cache[key] = loss_error + 100*(am.iloc[0] / ar.iloc[0] - 1)
+            return loss_error + 100*(am.iloc[0] / ar.iloc[0] - 1)
+        return loss_error + 100*(am.iloc[0] / ar.iloc[0] - 1)
 
     study = optuna.create_study(direction="minimize", sampler=optuna.samplers.QMCSampler(seed=sd_0, scramble=True))
     study.optimize(optimize, n_trials=n_qmc)
@@ -117,7 +122,7 @@ try:
     best = study.best_params
     print("Best parameters:", best)
     print("Best value :", study.best_value)
-    ws_in.range(input_anchor).value = best
+    ws_in.range("B2").value = [best[k] for k in input_table]
     # ws_in.range("B2").value = best["h_lt"]
     # ws_in.range("C2").value = best["h_goi"]
     # ws_in.range("D2").value = best["mac_bt"]
